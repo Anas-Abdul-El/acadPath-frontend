@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import { api, getData, LONG_TIMEOUT } from "@/api/client"
 import { queryKeys } from "@/api/query-keys"
@@ -18,9 +18,12 @@ export function useStudyPlan() {
   })
 }
 
+const generatePlanMutationKey = ["me", "study-plan", "generate"] as const
+
 export function useGeneratePlan() {
   const queryClient = useQueryClient()
   return useMutation({
+    mutationKey: generatePlanMutationKey,
     mutationFn: async (body: GeneratePlanRequest = {}) => {
       const { data } = await api.post<DataEnvelope<StudyPlanDto>>("/me/study-plan/generate", body, {
         timeout: LONG_TIMEOUT,
@@ -35,6 +38,14 @@ export function useGeneratePlan() {
       })
     },
   })
+}
+
+/**
+ * True while any plan generation is in flight — including one started before the page
+ * remounted, which `useGeneratePlan().isPending` alone can't see (it's per-observer).
+ */
+export function useIsGeneratingPlan() {
+  return useIsMutating({ mutationKey: generatePlanMutationKey }) > 0
 }
 
 type SkipVariables = { planCourseId: string; status: Extract<PlannedCourseStatus, "PLANNED" | "SKIPPED"> }

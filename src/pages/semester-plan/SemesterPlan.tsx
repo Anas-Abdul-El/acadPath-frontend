@@ -14,6 +14,7 @@ import { useAcademicRecords } from "@/api/academics";
 import { useCurrentUser } from "@/api/me";
 import {
   useGeneratePlan,
+  useIsGeneratingPlan,
   useSetPlanCourseStatus,
   useStudyPlan,
 } from "@/api/study-plan";
@@ -44,6 +45,7 @@ export function SemesterPlanPage() {
   const records = useAcademicRecords();
   const plan = useStudyPlan();
   const generate = useGeneratePlan();
+  const generating = useIsGeneratingPlan();
 
   const loading = records.isPending || plan.isPending;
   const error = records.error ?? plan.error;
@@ -54,17 +56,17 @@ export function SemesterPlanPage() {
       size="lg"
       variant={hasPlan ? "outline" : "default"}
       className={hasPlan ? "bg-background" : undefined}
-      disabled={generate.isPending}
+      disabled={generating}
       onClick={() => generate.mutate({})}
     >
-      {generate.isPending ? (
+      {generating ? (
         <Loader2 className="animate-spin" aria-hidden="true" />
       ) : hasPlan ? (
         <RefreshCw data-icon="inline-start" aria-hidden="true" />
       ) : (
         <Sparkles data-icon="inline-start" aria-hidden="true" />
       )}
-      {generate.isPending
+      {generating
         ? "Generating your plan…"
         : hasPlan
           ? "Regenerate plan"
