@@ -1,5 +1,6 @@
 import { Square, TriangleAlert } from "lucide-react"
 
+import { EmailDraftCard } from "@/components/webApp/advisor/email-draft-card"
 import { MessageContent } from "@/components/webApp/advisor/message-content"
 import { LogoMark } from "@/components/shared/logo"
 import type { ChatMessage } from "@/types/advisor"
@@ -22,7 +23,7 @@ export function MessageBubble({ message, studentInitials }: { message: ChatMessa
     )
   }
 
-  const thinking = message.pending && !message.content
+  const thinking = message.pending && !message.content && !message.drafts?.length
   return (
     <li className="flex gap-3" aria-busy={message.pending}>
       <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-ink">
@@ -46,6 +47,9 @@ export function MessageBubble({ message, studentInitials }: { message: ChatMessa
         ) : (
           <>
             {message.content ? <MessageContent content={message.content} /> : null}
+            {message.drafts?.map((draft) => (
+              <EmailDraftCard key={draft.id} messageId={message.id} draft={draft} />
+            ))}
             {message.error ? (
               <p role="alert" className="mt-2 inline-flex items-start gap-1.5 text-sm text-destructive">
                 <TriangleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />

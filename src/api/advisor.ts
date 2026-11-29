@@ -1,8 +1,11 @@
-import { API_URL, endSession, refreshSession } from "@/api/client"
+import { useMutation } from "@tanstack/react-query"
+
+import { api, API_URL, endSession, refreshSession } from "@/api/client"
 import { ApiError } from "@/api/errors"
 import { getAccessToken } from "@/api/token"
 import { parseSse } from "@/lib/sse"
-import type { AdvisorService, ChatMessage } from "@/types/advisor"
+import type { DataEnvelope } from "@/api/types"
+import type { AdvisorService, ChatMessage, EmailDraft } from "@/types/advisor"
 
 const MAX_MESSAGES = 20
 const MAX_ASSISTANT_LENGTH = 8000
@@ -67,7 +70,9 @@ export const advisorService: AdvisorService = {
     for await (const { event, data } of parseSse(response.body)) {
       if (event === "delta") {
         const { text } = JSON.parse(data) as { text?: string }
-        if (text) yield text
+        if (text) yield { type: "text", text }
+      } else if (event === "email_draft") {
+        yield { type: "email_draft", draft: JSON.parse(data) as EmailDraft }
       } else if (event === "error") {
         const { message } = JSON.parse(data) as { message?: string }
         throw new ApiError(message || UNAVAILABLE, 502)
@@ -76,4 +81,15 @@ export const advisorService: AdvisorService = {
       }
     }
   },
+}
+
+/** Sends an advisor-drafted email after the student reviewed it. */
+export function useSendAdvisorEmail() {
+  return useMutation({
+    mutationFn: async (email: Pick<EmailDraft, "to" | "subject" | "body">) => {
+      const { data } = await api.post<DataEnvelope<{ sentTo: string[] }>>("/me/advisor/emails", email)
+      return data.data
+    },
+    meta: { silent: true },
+  })
 }

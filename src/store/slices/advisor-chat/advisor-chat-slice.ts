@@ -4,7 +4,7 @@ import { advisorService } from "@/api/advisor"
 import { errorMessage } from "@/api/errors"
 import { sessionReset } from "@/store/session-actions"
 import { rootReducer, type AppThunk } from "@/store/root-reducer"
-import type { ChatMessage } from "@/types/advisor"
+import type { ChatMessage, EmailDraft } from "@/types/advisor"
 
 export type ChatStatus = "idle" | "thinking" | "streaming"
 
@@ -32,6 +32,16 @@ const advisorChatSlice = createSlice({
       const reply = state.messages.find((message) => message.id === action.payload.id)
       if (reply) reply.content += action.payload.chunk
       state.status = "streaming"
+    },
+    draftReceived(state, action: PayloadAction<{ id: string; draft: EmailDraft }>) {
+      if (state.replyId !== action.payload.id) return
+      const reply = state.messages.find((message) => message.id === action.payload.id)
+      if (reply) (reply.drafts ??= []).push(action.payload.draft)
+    },
+    draftSent(state, action: PayloadAction<{ messageId: string; draft: EmailDraft }>) {
+      const reply = state.messages.find((message) => message.id === action.payload.messageId)
+      const index = reply?.drafts?.findIndex((draft) => draft.id === action.payload.draft.id) ?? -1
+      if (reply?.drafts && index >= 0) reply.drafts[index] = { ...action.payload.draft, sent: true }
     },
     replyFailed(state, action: PayloadAction<{ id: string; error: string }>) {
       const reply = state.messages.find((message) => message.id === action.payload.id)
@@ -68,7 +78,9 @@ declare module "@/store/root-reducer" {
 const injectedChatSlice = advisorChatSlice.injectInto(rootReducer)
 
 export const { selectMessages, selectChatStatus } = injectedChatSlice.selectors
-const { exchangeStarted, replyChunkReceived, replyFailed, replyFinished, chatCleared } = injectedChatSlice.actions
+const { exchangeStarted, replyChunkReceived, draftReceived, replyFailed, replyFinished, chatCleared } =
+  injectedChatSlice.actions
+export const { draftSent } = injectedChatSlice.actions
 
 let controller: AbortController | null = null
 
@@ -88,8 +100,9 @@ export const sendMessage =
 
     void (async () => {
       try {
-        for await (const chunk of advisorService.streamReply(history, current.signal))
-          dispatch(replyChunkReceived({ id: reply.id, chunk }))
+        for await (const event of advisorService.streamReply(history, current.signal))
+          if (event.type === "text") dispatch(replyChunkReceived({ id: reply.id, chunk: event.text }))
+          else dispatch(draftReceived({ id: reply.id, draft: event.draft }))
       } catch (err) {
         if (!current.signal.aborted) dispatch(replyFailed({ id: reply.id, error: errorMessage(err) }))
       } finally {
