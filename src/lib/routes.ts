@@ -3,6 +3,7 @@ export const ROUTES = {
   home: "/",
   signIn: "/sign-in",
   signUp: "/sign-up",
+  verifyEmail: "/verify-email",
   onboarding: {
     university: "/onboarding/university",
     universityDocuments: "/onboarding/university-documents",

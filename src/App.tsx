@@ -21,6 +21,9 @@ const SignInPage = lazy(() =>
 const SignUpPage = lazy(() =>
   import("@/pages/auth/Register").then((m) => ({ default: m.SignUpPage })),
 );
+const VerifyEmailPage = lazy(() =>
+  import("@/pages/auth/VerifyEmail").then((m) => ({ default: m.VerifyEmailPage })),
+);
 const OnboardingLayout = lazy(() =>
   import("@/components/layouts/onboarding-layout").then((m) => ({
     default: m.OnboardingLayout,
@@ -112,6 +115,11 @@ function App() {
                 <Route path={ROUTES.signIn} element={<SignInPage />} />
                 <Route path={ROUTES.signUp} element={<SignUpPage />} />
               </Route>
+            </Route>
+
+            {/* Opened from the email, signed in or not, so it isn't behind a guard. */}
+            <Route element={<AuthLayout />}>
+              <Route path={ROUTES.verifyEmail} element={<VerifyEmailPage />} />
             </Route>
 
             <Route
