@@ -42,7 +42,14 @@ export type PageParams = { page?: number; pageSize?: number; q?: string }
 
 // ── Shared DTOs ──────────────────────────────────────────────────────────────
 
-export type UserDto = { id: string; name: string; email: string; role: UserRole }
+export type UserDto = {
+  id: string
+  name: string
+  email: string
+  role: UserRole
+  /** True once the student has opened the link in their verification email. */
+  emailVerified: boolean
+}
 
 export type UniversitySummaryDto = { id: string; name: string; shortName: string | null }
 

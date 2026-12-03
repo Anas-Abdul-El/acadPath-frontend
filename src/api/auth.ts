@@ -41,6 +41,29 @@ export function useRegister() {
   })
 }
 
+/** Verifies the email from the link's token. Public: works whether or not anyone is signed in. */
+export function useVerifyEmail() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (token: string) => {
+      await api.post("/auth/verify-email", { token })
+    },
+    meta: { silent: true },
+    // A signed-in user's cached `/me` still says unverified; reload it.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.me }),
+  })
+}
+
+/** Emails the signed-in student a new verification link. */
+export function useResendVerificationEmail() {
+  return useMutation({
+    mutationFn: async () => {
+      await api.post("/auth/verify-email/resend")
+    },
+    meta: { silent: true },
+  })
+}
+
 /** Ends the session locally even when the logout call fails; the server answers 204 regardless. */
 export async function signOut(): Promise<void> {
   try {

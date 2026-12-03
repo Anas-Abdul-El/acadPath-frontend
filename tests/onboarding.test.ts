@@ -15,7 +15,7 @@ const base: OnboardingDto = {
 }
 
 const student = (onboarding: Partial<OnboardingDto>): MeDto => ({
-  user: { id: "u", name: "Maya Chen", email: "maya@example.edu", role: "STUDENT" },
+  user: { id: "u", name: "Maya Chen", email: "maya@example.edu", role: "STUDENT", emailVerified: true },
   profile: null,
   onboarding: { ...base, ...onboarding },
 })
@@ -63,7 +63,7 @@ describe("homeFor / redirectTarget", () => {
   it("sends each user to their area", () => {
     expect(homeFor(student({}))).toBe(ROUTES.onboarding.university)
     expect(homeFor(student({ completed: true }))).toBe(ROUTES.app.overview)
-    expect(homeFor({ user: { id: "a", name: "Admin", email: "a@x.io", role: "ADMIN" }, profile: null, onboarding: null })).toBe(
+    expect(homeFor({ user: { id: "a", name: "Admin", email: "a@x.io", role: "ADMIN", emailVerified: true }, profile: null, onboarding: null })).toBe(
       ROUTES.admin.dashboard,
     )
   })
