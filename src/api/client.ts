@@ -52,8 +52,23 @@ export function refreshSession(): Promise<string> {
   return refreshing
 }
 
+/**
+ * The auth routes that work without being signed in: they never get the access token, and
+ * a 401 from them is a real answer (wrong password, bad cookie), not a cue to refresh.
+ * Other /auth routes (change password, delete account) are normal signed-in calls.
+ */
+const PUBLIC_AUTH_PATHS = new Set([
+  "auth/login",
+  "auth/signin",
+  "auth/refresh",
+  "auth/logout",
+  "auth/verify-email",
+  "auth/verify-email/resend",
+])
+
 function isAuthRoute(url: string | undefined): boolean {
-  return Boolean(url?.replace(/^\/+/, "").startsWith("auth/"))
+  const path = url?.replace(/^\/+/, "").split("?")[0] ?? ""
+  return PUBLIC_AUTH_PATHS.has(path)
 }
 
 // ── Interceptors ─────────────────────────────────────────────────────────────
