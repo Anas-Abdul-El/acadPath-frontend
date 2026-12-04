@@ -36,11 +36,26 @@ export function useSignIn() {
   })
 }
 
+/**
+ * Starts a sign-up. Nothing is signed in yet: the API emails a verification link, and the
+ * account is created when that link is opened (see useVerifyEmail).
+ */
 export function useRegister() {
-  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (body: RegisterRequest) => {
-      const { data } = await api.post<DataEnvelope<SessionDto>>("/auth/signin", body)
+      const { data } = await api.post<DataEnvelope<{ email: string }>>("/auth/signin", body)
+      return data.data
+    },
+    meta: { silent: true },
+  })
+}
+
+/** Opens the link's token: the API creates the account and signs the new student in. */
+export function useVerifyEmail() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (token: string) => {
+      const { data } = await api.post<DataEnvelope<SessionDto>>("/auth/verify-email", { token })
       return startSession(data.data)
     },
     meta: { silent: true },
@@ -48,24 +63,11 @@ export function useRegister() {
   })
 }
 
-/** Verifies the email from the link's token. Public: works whether or not anyone is signed in. */
-export function useVerifyEmail() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: async (token: string) => {
-      await api.post("/auth/verify-email", { token })
-    },
-    meta: { silent: true },
-    // A signed-in user's cached `/me` still says unverified; reload it.
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.me }),
-  })
-}
-
-/** Emails the signed-in student a new verification link. */
+/** Emails a new verification link for a sign-up that hasn't been verified yet. */
 export function useResendVerificationEmail() {
   return useMutation({
-    mutationFn: async () => {
-      await api.post("/auth/verify-email/resend")
+    mutationFn: async (email: string) => {
+      await api.post("/auth/verify-email/resend", { email })
     },
     meta: { silent: true },
   })

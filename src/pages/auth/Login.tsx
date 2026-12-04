@@ -5,8 +5,9 @@ import { useForm } from "react-hook-form";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { useSignIn } from "@/api/auth";
-import { applyFieldErrors, errorMessage } from "@/api/errors";
+import { applyFieldErrors, errorMessage, isApiError } from "@/api/errors";
 import { AuthHeading } from "@/components/auth/auth-heading";
+import { ResendVerificationButton } from "@/components/auth/resend-verification";
 import { FormAlert } from "@/components/shared/form-alert";
 import { FormField } from "@/components/shared/form-field";
 import { PasswordInput } from "@/components/auth/password-input";
@@ -20,6 +21,8 @@ export function SignInPage() {
   const [params] = useSearchParams();
   const signIn = useSignIn();
   const [formError, setFormError] = useState<string | null>(null);
+  // Set when the email and password match a sign-up that hasn't been verified yet.
+  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -33,10 +36,14 @@ export function SignInPage() {
 
   const onSubmit = async (values: SignInValues) => {
     setFormError(null);
+    setUnverifiedEmail(null);
     try {
       await signIn.mutateAsync(values);
     } catch (err) {
-      if (!applyFieldErrors(err, setError, ["email", "password"]))
+      if (isApiError(err, 403)) {
+        setFormError(err.message);
+        setUnverifiedEmail(values.email);
+      } else if (!applyFieldErrors(err, setError, ["email", "password"]))
         setFormError(errorMessage(err));
     }
   };
@@ -55,6 +62,15 @@ export function SignInPage() {
         className="mt-8 space-y-5"
       >
         {formError ? <FormAlert message={formError} /> : null}
+        {unverifiedEmail ? (
+          <div className="rounded-lg border border-border bg-muted/50 p-3.5 text-sm">
+            <p className="text-muted-foreground">
+              We sent a link to <span className="font-medium text-foreground">{unverifiedEmail}</span> when you
+              signed up. Open it to create your account, or get a new one:
+            </p>
+            <ResendVerificationButton email={unverifiedEmail} className="mt-3" />
+          </div>
+        ) : null}
 
         <FormField label="Email" error={errors.email?.message}>
           {(control) => (

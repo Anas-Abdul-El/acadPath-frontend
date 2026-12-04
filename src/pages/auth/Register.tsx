@@ -7,6 +7,7 @@ import { Link, useSearchParams } from "react-router-dom"
 import { useRegister } from "@/api/auth"
 import { applyFieldErrors, errorMessage, isApiError } from "@/api/errors"
 import { AuthHeading } from "@/components/auth/auth-heading"
+import { CheckEmail } from "@/components/auth/check-email"
 import { FormAlert } from "@/components/shared/form-alert"
 import { FormField } from "@/components/shared/form-field"
 import { PasswordInput } from "@/components/auth/password-input"
@@ -19,11 +20,15 @@ import {
   type SignUpValues,
 } from "@/schemas/auth"
 
-/** After success, `RedirectIfAuthed` sends the new student to the first onboarding step. */
+/**
+ * Sign-up only sends a verification email; the account is created when the student opens
+ * the link (VerifyEmailPage), which also signs them in.
+ */
 export function SignUpPage() {
   const [params] = useSearchParams()
   const registerAccount = useRegister()
   const [formError, setFormError] = useState<string | null>(null)
+  const [sentTo, setSentTo] = useState<string | null>(null)
   const {
     register,
     handleSubmit,
@@ -38,11 +43,22 @@ export function SignUpPage() {
   const onSubmit = async (values: SignUpValues) => {
     setFormError(null)
     try {
-      await registerAccount.mutateAsync(values)
+      const { email } = await registerAccount.mutateAsync(values)
+      setSentTo(email)
     } catch (err) {
       if (isApiError(err, 409)) setError("email", { type: "server", message: err.message })
       else if (!applyFieldErrors(err, setError, ["name", "email", "password"])) setFormError(errorMessage(err))
     }
+  }
+
+  if (sentTo) {
+    return (
+      <>
+        <title>Check your email · AcadPath</title>
+        {/* The form's values are kept, so "Sign up again" only needs the email fixed. */}
+        <CheckEmail email={sentTo} onStartOver={() => setSentTo(null)} />
+      </>
+    )
   }
 
   return (
