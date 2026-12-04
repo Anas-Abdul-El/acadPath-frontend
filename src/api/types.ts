@@ -157,7 +157,9 @@ export type UniversitySourceDto = {
   createdAt: string
 }
 
-export type ProfilePatchRequest = { yearOfStudy?: YearOfStudy }
+export type ProfilePatchRequest = { name?: string; yearOfStudy?: YearOfStudy }
+
+export type ChangePasswordRequest = { currentPassword: string; newPassword: string }
 
 export type StudentDocumentDto = {
   id: string

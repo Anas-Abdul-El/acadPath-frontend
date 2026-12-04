@@ -5,7 +5,14 @@ import { fetchMe } from "@/api/me"
 import { clearSessionData } from "@/api/query-client"
 import { queryKeys } from "@/api/query-keys"
 import { clearAccessToken, setAccessToken } from "@/api/token"
-import type { DataEnvelope, MeDto, RegisterRequest, SessionDto, SignInRequest } from "@/api/types"
+import type {
+  ChangePasswordRequest,
+  DataEnvelope,
+  MeDto,
+  RegisterRequest,
+  SessionDto,
+  SignInRequest,
+} from "@/api/types"
 
 /** Stores the new session, then loads the full `/me` (profile and onboarding) before resolving. */
 async function startSession(session: SessionDto): Promise<MeDto> {
@@ -59,6 +66,30 @@ export function useResendVerificationEmail() {
   return useMutation({
     mutationFn: async () => {
       await api.post("/auth/verify-email/resend")
+    },
+    meta: { silent: true },
+  })
+}
+
+/**
+ * Changes the password. The API ends every session and starts a new one for this
+ * device, so the new access token replaces the old one (the cookie is set by the response).
+ */
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: async (body: ChangePasswordRequest) => {
+      const { data } = await api.post<DataEnvelope<{ accessToken: string }>>("/auth/password", body)
+      setAccessToken(data.data.accessToken)
+    },
+    meta: { silent: true },
+  })
+}
+
+/** Deletes the student's account. The caller signs out locally afterwards. */
+export function useDeleteAccount() {
+  return useMutation({
+    mutationFn: async (password: string) => {
+      await api.delete("/auth/account", { data: { password } })
     },
     meta: { silent: true },
   })
