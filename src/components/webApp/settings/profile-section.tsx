@@ -1,9 +1,8 @@
 import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { BadgeCheck, Loader2, MailWarning } from "lucide-react"
+import { BadgeCheck, Loader2 } from "lucide-react"
 import { useForm } from "react-hook-form"
 
-import { useResendVerificationEmail } from "@/api/auth"
 import { applyFieldErrors, errorMessage } from "@/api/errors"
 import { useCurrentUser, useUpdateProfile } from "@/api/me"
 import { FormAlert } from "@/components/shared/form-alert"
@@ -59,7 +58,7 @@ export function ProfileSection() {
           {(control) => <Input {...control} {...register("name")} autoComplete="name" className="h-10" />}
         </FormField>
 
-        <EmailField email={user.email} verified={user.emailVerified} />
+        <EmailField email={user.email} />
 
         <FormField
           label="Year of study"
@@ -88,52 +87,17 @@ export function ProfileSection() {
   )
 }
 
-/** The email can't be edited here; it shows whether it's verified and offers a new link if not. */
-function EmailField({ email, verified }: { email: string; verified: boolean }) {
-  const resend = useResendVerificationEmail()
-
+/** The sign-in email, verified when the account was created. It can't be edited here. */
+function EmailField({ email }: { email: string }) {
   return (
-    <FormField
-      label="Email"
-      description={
-        verified
-          ? "Your sign-in email. It can't be changed."
-          : resend.isSuccess
-            ? "Verification email sent. Check your inbox and spam folder."
-            : resend.isError
-              ? errorMessage(resend.error)
-              : "Not verified yet. Open the link we emailed you, or send a new one."
-      }
-    >
+    <FormField label="Email" description="Your sign-in email. It can't be changed.">
       {(control) => (
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
-            <Input {...control} value={email} readOnly className="h-10 pr-28 text-muted-foreground" />
-            <span
-              className={`absolute top-1/2 right-3 inline-flex -translate-y-1/2 items-center gap-1 text-xs font-medium ${
-                verified ? "text-primary" : "text-muted-foreground"
-              }`}
-            >
-              {verified ? (
-                <BadgeCheck className="size-3.5" aria-hidden="true" />
-              ) : (
-                <MailWarning className="size-3.5" aria-hidden="true" />
-              )}
-              {verified ? "Verified" : "Unverified"}
-            </span>
-          </div>
-          {verified ? null : (
-            <Button
-              type="button"
-              variant="outline"
-              className="h-10"
-              disabled={resend.isPending || resend.isSuccess}
-              onClick={() => resend.mutate()}
-            >
-              {resend.isPending ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-              Resend email
-            </Button>
-          )}
+        <div className="relative">
+          <Input {...control} value={email} readOnly className="h-10 pr-24 text-muted-foreground" />
+          <span className="absolute top-1/2 right-3 inline-flex -translate-y-1/2 items-center gap-1 text-xs font-medium text-primary">
+            <BadgeCheck className="size-3.5" aria-hidden="true" />
+            Verified
+          </span>
         </div>
       )}
     </FormField>
