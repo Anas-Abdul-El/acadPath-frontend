@@ -3,9 +3,11 @@ import { Link } from "react-router-dom";
 
 import { Container } from "@/components/shared/container";
 import { Button } from "@/components/ui/button";
+import { useLandingSession } from "@/hooks/use-landing-session";
 import { ROUTES, SECTION_IDS } from "@/lib/routes";
 
 export function ClosingCta() {
+  const session = useLandingSession();
   return (
     <section
       id={SECTION_IDS.getStarted}
@@ -33,15 +35,26 @@ export function ClosingCta() {
               understand — before registration opens.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Button asChild variant="inverse" size="xl">
-                <Link to={ROUTES.signUp}>
-                  Get Started
-                  <ArrowRight data-icon="inline-end" />
-                </Link>
-              </Button>
-              <Button asChild variant="inverse-outline" size="xl">
-                <Link to={ROUTES.signIn}>I already have an account</Link>
-              </Button>
+              {session.status === "signed-in" ? (
+                <Button asChild variant="inverse" size="xl">
+                  <Link to={session.home}>
+                    {session.label}
+                    <ArrowRight data-icon="inline-end" />
+                  </Link>
+                </Button>
+              ) : (
+                <>
+                  <Button asChild variant="inverse" size="xl">
+                    <Link to={ROUTES.signUp}>
+                      Get Started
+                      <ArrowRight data-icon="inline-end" />
+                    </Link>
+                  </Button>
+                  <Button asChild variant="inverse-outline" size="xl">
+                    <Link to={ROUTES.signIn}>I already have an account</Link>
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         </div>
