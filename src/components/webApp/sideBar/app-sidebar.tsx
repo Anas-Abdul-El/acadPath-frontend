@@ -1,4 +1,5 @@
-import { LogOut } from "lucide-react"
+import { LogOut, Settings } from "lucide-react"
+import { Link } from "react-router-dom"
 
 import { useCurrentUser } from "@/api/me"
 import { Logo } from "@/components/shared/logo"
@@ -53,6 +54,11 @@ export function AppSidebar({ onSignOut, onNavigate }: AppSidebarProps) {
             <p className="truncate text-sm font-medium text-foreground">{user.name}</p>
             <p className="truncate text-xs text-muted-foreground">{user.email}</p>
           </div>
+          <Button asChild variant="ghost" size="icon" className="text-muted-foreground">
+            <Link to={ROUTES.app.settings} aria-label="Settings" onClick={onNavigate}>
+              <Settings />
+            </Link>
+          </Button>
           <Button variant="ghost" size="icon" onClick={onSignOut} aria-label="Sign out" className="text-muted-foreground">
             <LogOut />
           </Button>

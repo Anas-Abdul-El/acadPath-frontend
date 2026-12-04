@@ -17,6 +17,7 @@ export const ROUTES = {
     courses: "/app/courses",
     sources: "/app/sources",
     advisor: "/app/advisor",
+    settings: "/app/settings",
   },
   admin: {
     dashboard: "/admin",

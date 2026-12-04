@@ -71,6 +71,9 @@ const SourcesPage = lazy(() =>
 const AdvisorPage = lazy(() =>
   import("@/pages/advisor/Advisor").then((m) => ({ default: m.AdvisorPage })),
 );
+const SettingsPage = lazy(() =>
+  import("@/pages/settings/Settings").then((m) => ({ default: m.SettingsPage })),
+);
 const AdminLayout = lazy(() =>
   import("@/components/layouts/admin-layout").then((m) => ({
     default: m.AdminLayout,
@@ -159,6 +162,7 @@ function App() {
                 <Route path={ROUTES.app.courses} element={<CoursesPage />} />
                 <Route path={ROUTES.app.sources} element={<SourcesPage />} />
                 <Route path={ROUTES.app.advisor} element={<AdvisorPage />} />
+                <Route path={ROUTES.app.settings} element={<SettingsPage />} />
                 <Route
                   path="*"
                   element={<Navigate to={ROUTES.app.overview} replace />}
